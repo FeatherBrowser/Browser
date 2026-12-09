@@ -32,7 +32,7 @@
   <ItemGroup>
     <PackageReference
       Include="CefSharp.Wpf.NETCore"
-      Version="154.0.340" />
+      Version="158.0.70" />
   </ItemGroup>
 
   <ItemGroup>
