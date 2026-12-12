@@ -278,14 +278,19 @@ public partial class MainWindow : Window
                 UpdateNavigationButtons();
         };
 
-        page.AudioPlayingChanged += (_, playing) =>
+        page.MediaPlaybackChanged += (_, playback) =>
         {
             if (!IsCurrent(tab, page) || !tab.IsLoaded)
                 return;
 
-            tab.IsPlayingAudio = playing;
+            tab.IsPlayingAudio = playback.Audible;
             tab.UpdateStateIndicator();
-            if (!playing && tab != _activeTab)
+            if (playback.Playing && _store.Settings.KeepAudioTabsLoaded)
+            {
+                CancelSleepSchedule(tab);
+                page.Resume();
+            }
+            else if (tab != _activeTab)
                 ScheduleBackgroundLifecycle(tab);
         };
 

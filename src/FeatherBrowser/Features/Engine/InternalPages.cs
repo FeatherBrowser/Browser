@@ -94,6 +94,9 @@ internal static class InternalPages
     internal static string InjectBridge(string html)
     {
         string tag = "<script>" + BridgeScript + "</script>";
+        string themeCss = FeatherBrowser.Presentation.Themes.ThemeManager.InternalPageCss;
+        if (themeCss.Length > 0)
+            tag += "<style>" + themeCss + "</style>";
         int head = html.IndexOf("<head>", StringComparison.OrdinalIgnoreCase);
         return head >= 0
             ? html.Insert(head + "<head>".Length, tag)

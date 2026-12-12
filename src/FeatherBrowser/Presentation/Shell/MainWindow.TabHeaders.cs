@@ -231,7 +231,7 @@ public partial class MainWindow
     {
         bool background = tab != _activeTab || WindowState == WindowState.Minimized;
         tab.View.IsMuted = tab.UserMuted ||
-            (background && (_store.Settings.MuteBackgroundTabs || _store.Settings.GameMode));
+            (background && _store.Settings.MuteBackgroundTabs);
         tab.UpdateStateIndicator();
     }
 

@@ -15,7 +15,7 @@ internal sealed class BrowserSettings
     public int SettingsSchemaVersion { get; set; }
     public bool EcoMode { get; set; } = true;
     public bool GameMode { get; set; }
-    public bool MuteBackgroundTabs { get; set; } = true;
+    public bool MuteBackgroundTabs { get; set; }
     public bool ShieldEnabled { get; set; } = true;
     public bool StrictBlocking { get; set; } = true;
     public bool CosmeticBlocking { get; set; } = true;
@@ -29,6 +29,8 @@ internal sealed class BrowserSettings
     public string SearchEngine { get; set; } = "Google";
     public bool RestorePreviousSession { get; set; } = true;
     public bool CompactUi { get; set; }
+    public string ThemeStyle { get; set; } = "System";
+    public string AccentColor { get; set; } = string.Empty;
     public bool ShowStatusBar { get; set; } = true;
     public bool AutoMemoryGuard { get; set; } = true;
     public int MemoryGuardMb { get; set; } = 1200;

@@ -78,6 +78,10 @@ public partial class MainWindow : Window
         settings.CosmeticBlocking = GetBool(element, "CosmeticBlocking", settings.CosmeticBlocking);
         settings.StripTrackingParameters = GetBool(element, "StripTrackingParameters", settings.StripTrackingParameters);
         settings.CompactUi = GetBool(element, "CompactUi", settings.CompactUi);
+        settings.ThemeStyle = FeatherBrowser.Presentation.Themes.ThemeManager.NormalizeStyle(
+            GetString(element, "ThemeStyle", settings.ThemeStyle));
+        settings.AccentColor = FeatherBrowser.Presentation.Themes.ThemeManager.NormalizeAccent(
+            GetString(element, "AccentColor", settings.AccentColor));
         settings.ShowStatusBar = GetBool(element, "ShowStatusBar", settings.ShowStatusBar);
         settings.ShowWorkspaceSidebar = GetBool(element, "ShowWorkspaceSidebar", settings.ShowWorkspaceSidebar);
         settings.AdaptiveMemoryMode = GetBool(element, "AdaptiveMemoryMode", settings.AdaptiveMemoryMode);
@@ -111,9 +115,15 @@ public partial class MainWindow : Window
             settings.LowMemoryMode = true;
         }
 
+        bool appearanceChanged =
+            FeatherBrowser.Presentation.Themes.ThemeManager.Style != settings.ThemeStyle ||
+            FeatherBrowser.Presentation.Themes.ThemeManager.Accent != settings.AccentColor;
+
         bool saved = _store.SaveSettings();
         ApplyRuntimeSettings();
         ConfigureAutomaticSync();
+        if (appearanceChanged && _activeTab is { IsSettingsPage: true } settingsTab)
+            ShowSettingsPage(settingsTab);
         StatusText.Text = !saved
             ? "Settings applied, but could not be saved to disk; they will be lost when Feather closes"
             : settings.GameMode ? "Settings saved · Gaming Mode active" : "Settings saved";
@@ -181,6 +191,9 @@ public partial class MainWindow : Window
 
     private void ApplyUiPreferences()
     {
+        FeatherBrowser.Presentation.Themes.ThemeManager.ApplyAppearance(
+            _store.Settings.ThemeStyle, _store.Settings.AccentColor);
+
         bool compact = _store.Settings.CompactUi;
         double rowHeight = compact ? 32 : 36;
         TitleBar.Height = rowHeight;

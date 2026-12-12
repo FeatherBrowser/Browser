@@ -199,31 +199,40 @@ internal static class PageScripts
           const track = (element) => {
             if (element && !media.some((ref) => ref.deref() === element)) media.push(new WeakRef(element));
           };
-          const audible = () => {
-            for (const element of document.querySelectorAll("video,audio")) track(element);
+          const playbackState = () => {
+            let state = 0;
             for (let i = media.length - 1; i >= 0; i--) {
               const element = media[i].deref();
-              if (!element || !element.isConnected) { media.splice(i, 1); continue; }
-              if (!element.paused && !element.ended && !element.muted && element.volume > 0) return true;
+              if (!element) { media.splice(i, 1); continue; }
+              if (element.paused || element.ended) continue;
+              state = 1;
+              if (!element.muted && element.volume > 0) return 2;
             }
             for (let i = contexts.length - 1; i >= 0; i--) {
               const context = contexts[i].deref();
               if (!context || context.state === "closed") { contexts.splice(i, 1); continue; }
-              if (context.state === "running") return true;
+              if (context.state === "running") return 2;
             }
-            return false;
+            return state;
           };
           const report = () => {
+            clearTimeout(timer);
             timer = 0;
-            const playing = audible();
-            if (playing !== last) {
-              last = playing;
-              console.debug(marker + (playing ? "1" : "0"));
+            const state = playbackState();
+            if (state !== last) {
+              last = state;
+              console.debug(marker + state);
             }
           };
           const schedule = () => { if (!timer) timer = setTimeout(report, 250); };
           for (const type of ["play", "playing", "pause", "ended", "volumechange", "emptied"]) {
-            document.addEventListener(type, (event) => { track(event.target); schedule(); }, true);
+            document.addEventListener(type, (event) => {
+              const element = event.composedPath()[0];
+              if (!(element instanceof HTMLMediaElement)) return;
+              track(element);
+              if (type === "play" || type === "playing") report();
+              else schedule();
+            }, true);
           }
           const play = HTMLMediaElement.prototype.play;
           HTMLMediaElement.prototype.play = function () { track(this); schedule(); return play.apply(this, arguments); };
@@ -239,7 +248,9 @@ internal static class PageScripts
               }
             });
           }
-          setInterval(() => { if (last) schedule(); }, 5000);
+          for (const element of document.querySelectorAll("video,audio")) track(element);
+          report();
+          setInterval(() => { if (last) report(); }, 5000);
 
           const editMarker = "__EDIT__";
           const skipped = ["button", "submit", "reset", "checkbox", "radio", "range", "color", "file", "image", "hidden", "search", "password"];

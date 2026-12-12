@@ -91,6 +91,10 @@ function loadInitial(){
   $('maxLoaded').value=initial.MaxLoadedTabs||1;
   $('unload').value=initial.UnloadAfterSeconds||5;
   $('memoryLimit').value=initial.MemoryGuardMb||700;
+  const accent=initial.AccentColor||'';
+  if($('themeStyle')) $('themeStyle').value=initial.ThemeStyle||'System';
+  if($('accentCustom')) $('accentCustom').value=accent.startsWith('#')?accent:'';
+  if($('accentPreset')) $('accentPreset').value=accent.startsWith('#')?'':accent;
   if($('autoSyncMinutes')) $('autoSyncMinutes').value=initial.AutoSyncMinutes||5;
 
   if($('keepAlive')&&initial.KeepAliveSites!=null) $('keepAlive').value=initial.KeepAliveSites;
@@ -205,6 +209,8 @@ $('apply').addEventListener('click',()=>{
     SendDoNotTrack:$('doNotTrack').checked,
     OfferToSavePasswords:$('offerPasswords').checked,
     CompactUi:$('compact').checked,
+    ThemeStyle:$('themeStyle').value,
+    AccentColor:($('accentCustom').value.trim()||$('accentPreset').value),
     ShowWorkspaceSidebar:$('workspaceSidebar').checked,
     AdaptiveMemoryMode:$('adaptiveMemory').checked,
     ColdUnloadOtherWorkspaces:$('coldWorkspaces').checked,

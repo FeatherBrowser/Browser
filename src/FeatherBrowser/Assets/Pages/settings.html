@@ -121,7 +121,7 @@ __PAGE_STYLES__
       <div class="cardhead"><div><h2>Gaming behaviour</h2><p>Controls used when Feather should stay out of your game's way.</p></div></div>
       <div class="row" data-switch="game" data-game-switch><div><div class="title">Gaming Mode <span class="badge positive-badge">Aggressive</span></div><div class="desc">Keeps the active tab alive and aggressively unloads background tabs.</div></div></div>
       <div class="row" data-switch="muteBg"><div><div class="title">Mute background tabs</div><div class="desc">Stops hidden streams, videos, and ads from producing audio after switching away.</div></div></div>
-      <div class="row" data-switch="keepAudio"><div><div class="title">Keep audio tabs loaded</div><div class="desc">Prevents a background music tab from being cold-unloaded while it is playing.</div></div></div>
+      <div class="row" data-switch="keepAudio"><div><div class="title">Keep media playing in background tabs</div><div class="desc">Keeps tabs awake while they play audio or video, including muted video.</div></div></div>
       <div class="row" data-switch="hibernateMin" data-game-switch><div><div class="title">Hibernate when minimized <span class="badge positive-badge">Best for gaming</span></div><div class="desc">Dispose every safe tab while Feather is minimized. Restoring wakes only the selected tab.</div></div></div>
     </div>
   </section>
@@ -195,6 +195,12 @@ __PAGE_STYLES__
   </section>
 
   <section id="appearance" class="section" data-title="Appearance" data-subtitle="Keep Feather compact, clear, and out of the way.">
+    <div class="card">
+      <div class="cardhead"><div><h2>Theme</h2><p>Applies to the browser and to Feather's own pages.</p></div></div>
+      <div class="row"><div><div class="title">Colour theme</div><div class="desc">Follow Windows, or pick a look. Midnight, Black and Forest are dark.</div></div><select id="themeStyle"><option value="System">Match Windows</option><option value="Dark">Dark</option><option value="Light">Light</option><option value="Midnight">Midnight</option><option value="Black">Black (OLED)</option><option value="Forest">Forest</option></select></div>
+      <div class="row"><div><div class="title">Accent colour</div><div class="desc">Used for the active tab, buttons and highlights.</div></div><select id="accentPreset"><option value="">Default</option><option value="Blue">Blue</option><option value="Violet">Violet</option><option value="Pink">Pink</option><option value="Red">Red</option><option value="Orange">Orange</option><option value="Green">Green</option><option value="Teal">Teal</option></select></div>
+      <div class="row"><div><div class="title">Custom accent</div><div class="desc">Optional hex colour such as #FF7A59. Overrides the preset above.</div></div><input id="accentCustom" type="text" placeholder="#RRGGBB" maxlength="7" spellcheck="false"></div>
+    </div>
     <div class="card">
       <div class="cardhead"><div><h2>Browser chrome</h2><p>Lightweight visual controls only.</p></div></div>
       <div class="row" data-switch="compact"><div><div class="title">Compact browser UI</div><div class="desc">Reduces tab and toolbar height.</div></div></div>

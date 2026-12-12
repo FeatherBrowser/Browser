@@ -73,6 +73,7 @@ public partial class MainWindow : Window
     private FeatherBrowser.Features.WebView3.ResourceSnapshot _resourceSnapshot = FeatherBrowser.Features.WebView3.ResourceSnapshot.Empty;
     private bool _samplingResources;
     private DateTime _nextResourceSampleUtc = DateTime.MinValue;
+    private DateTime _nextAutomaticTrimUtc = DateTime.MinValue;
 
     private async void UpdateResourceText()
     {
@@ -164,25 +165,33 @@ public partial class MainWindow : Window
         int configuredLimitMb = Math.Clamp(_store.Settings.MemoryGuardMb, 350, 8192);
         int effectiveLimitMb = _store.Settings.GameMode ? Math.Min(configuredLimitMb, 600) : configuredLimitMb;
         long limitBytes = effectiveLimitMb * 1024L * 1024L;
-        if (totalBytes <= limitBytes || DateTime.UtcNow - _lastMemoryGuardUtc < TimeSpan.FromSeconds(12))
+        DateTime now = DateTime.UtcNow;
+        if (totalBytes <= limitBytes || now - _lastMemoryGuardUtc < TimeSpan.FromSeconds(12))
             return;
 
-        _lastMemoryGuardUtc = DateTime.UtcNow;
-        int unloaded = 0;
+        TimeSpan grace = TimeSpan.FromSeconds(Math.Clamp(_store.Settings.BackgroundGraceSeconds, 0, 60));
         foreach (BrowserTab tab in _tabs
-                     .Where(t => t != _activeTab && t.IsLoaded && !t.IsClosed)
+                     .Where(t => t != _activeTab && t.IsLoaded && !t.IsClosed && now - t.HiddenSinceUtc >= grace)
                      .OrderBy(t => t.LastActivatedUtc)
                      .ToList())
         {
             if (ColdUnloadTab(tab))
             {
-                unloaded++;
-                break;
+                _lastMemoryGuardUtc = now;
+                UpdateWorkspaceSidebar();
+                SaveSessionSnapshotIfEnabled();
+                StatusText.Text = $"Memory Guard unloaded a background tab at {FormatBytes(totalBytes)}";
+                return;
             }
         }
 
-        if (unloaded > 0)
-            StatusText.Text = $"Memory Guard unloaded {unloaded} tab{(unloaded == 1 ? "" : "s")} at {FormatBytes(totalBytes)}";
+        if (now >= _nextAutomaticTrimUtc &&
+            _activeTab is { IsLoaded: true } active && !active.View.IsSuspended)
+        {
+            _nextAutomaticTrimUtc = now.AddMinutes(2);
+            _ = Task.Run(FeatherBrowser.Infrastructure.MemoryTrim.CompactNow);
+            _ = active.View.TrimMemoryAsync(critical: true);
+        }
     }
 
     private void ShowPerformanceCenter()
@@ -383,4 +392,3 @@ public partial class MainWindow : Window
         window.ShowDialog();
     }
 }
-

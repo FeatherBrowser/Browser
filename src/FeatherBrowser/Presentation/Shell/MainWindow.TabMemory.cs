@@ -18,7 +18,7 @@ public partial class MainWindow
             tab.LoadingTask is { IsCompleted: false } ||
             (tab == _activeTab && WindowState != WindowState.Minimized) ||
             (IsShownInSplit(tab) && WindowState != WindowState.Minimized) ||
-            (_store.Settings.KeepAudioTabsLoaded && tab.IsPlayingAudio))
+            (_store.Settings.KeepAudioTabsLoaded && tab.View.IsPlayingMedia))
             return true;
 
         if (!Uri.TryCreate(tab.LastAddress, UriKind.Absolute, out Uri? page))
@@ -81,8 +81,8 @@ public partial class MainWindow
             if (!IsCurrent())
             {
                 if (!_isClosing && !tab.IsClosed && tab.IsLoaded &&
-                    ReferenceEquals(tab.View, view) && tab == _activeTab &&
-                    WindowState != WindowState.Minimized)
+                    ReferenceEquals(tab.View, view) &&
+                    (IsProtectedTab(tab) || !ShouldManageBackgroundTabs()))
                     view.Resume();
                 return;
             }
@@ -229,9 +229,9 @@ public partial class MainWindow
         UpdateWorkspaceSidebar();
         UpdateResourceText();
         SaveSessionSnapshotIfEnabled();
+        _ = Task.Run(FeatherBrowser.Infrastructure.MemoryTrim.CompactNow);
         StatusText.Text = unloaded > 0
             ? $"Unloaded {unloaded} background tab(s) to free memory"
             : "No eligible background tabs to unload";
     }
 }
-
