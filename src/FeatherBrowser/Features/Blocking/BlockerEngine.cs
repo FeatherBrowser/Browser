@@ -62,6 +62,7 @@ internal sealed class BlockerEngine : INetworkPolicy
                 if (generation == _generation)
                     _shared = engine;
             }
+            FeatherBrowser.Infrastructure.MemoryTrim.CompactNow();
         });
     }
 

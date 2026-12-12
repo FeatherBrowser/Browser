@@ -37,7 +37,7 @@ internal sealed partial class WebPage : IDisposable
     private readonly Dispatcher _dispatcher;
     private readonly WebPageOptions _options;
     private readonly TaskCompletionSource _created = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly ConcurrentDictionary<string, bool> _audibleFrames = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, bool> _playingFrames = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte> _editedFrames = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, byte> _pipFrames = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<int, DownloadProgress> _downloads = new();
@@ -60,6 +60,7 @@ internal sealed partial class WebPage : IDisposable
     private bool _visible;
     private bool _suspended;
     private Task _resumeTask = Task.CompletedTask;
+    private bool _playing;
     private bool _audible;
     private int _findIdentifier;
 
@@ -121,7 +122,7 @@ internal sealed partial class WebPage : IDisposable
     public event EventHandler<PermissionRequest>? PermissionRequested;
     public event EventHandler<ulong>? PermissionPromptDismissed;
     public event EventHandler<WebMessageArgs>? WebMessageReceived;
-    public event EventHandler<bool>? AudioPlayingChanged;
+    public event EventHandler<(bool Playing, bool Audible)>? MediaPlaybackChanged;
     public event EventHandler<bool>? FullscreenChanged;
     public event EventHandler<string>? ProcessFailed;
     public event EventHandler<LoginSubmission>? LoginSubmitted;
@@ -241,7 +242,7 @@ internal sealed partial class WebPage : IDisposable
 
     public bool IsSuspended => _suspended;
 
-    public bool IsPlayingAudio => _audible;
+    public bool IsPlayingMedia => !_playingFrames.IsEmpty;
     public bool HasUnsavedEdits => !_editedFrames.IsEmpty;
     public bool IsInPictureInPicture => !_pipFrames.IsEmpty;
 
@@ -466,14 +467,15 @@ internal sealed partial class WebPage : IDisposable
         }
     }
 
-    public async Task TrimMemoryAsync()
+    public async Task TrimMemoryAsync(bool critical = true)
     {
         if (_disposed || !IsCreated)
             return;
 
         try
         {
-            await DevTools().Memory.SimulatePressureNotificationAsync(PressureLevel.Critical);
+            await DevTools().Memory.SimulatePressureNotificationAsync(
+                critical ? PressureLevel.Critical : PressureLevel.Moderate);
         }
         catch (Exception ex) when (ex is DevToolsClientException or ObjectDisposedException or InvalidOperationException)
         {
@@ -737,15 +739,17 @@ internal sealed partial class WebPage : IDisposable
         });
     }
 
-    private void UpdateAudibleState()
+    private void UpdatePlaybackState()
     {
-        bool audible = _audibleFrames.Values.Any(static playing => playing);
         Post(() =>
         {
-            if (_audible == audible)
+            bool playing = IsPlayingMedia;
+            bool audible = _playingFrames.Values.Any(static audible => audible);
+            if (_playing == playing && _audible == audible)
                 return;
+            _playing = playing;
             _audible = audible;
-            AudioPlayingChanged?.Invoke(this, audible);
+            MediaPlaybackChanged?.Invoke(this, (playing, audible));
         });
     }
 
@@ -766,11 +770,11 @@ internal sealed partial class WebPage : IDisposable
             return;
 
         Volatile.Write(ref _loadError, null);
-        _audibleFrames.Clear();
+        _playingFrames.Clear();
         _editedFrames.Clear();
         _pipFrames.Clear();
         Volatile.Write(ref _unsupportedMediaReported, 0);
-        UpdateAudibleState();
+        UpdatePlaybackState();
     }
 
     private void OnLoadError(object? sender, LoadErrorEventArgs e)

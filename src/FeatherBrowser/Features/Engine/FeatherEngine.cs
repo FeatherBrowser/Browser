@@ -46,9 +46,30 @@ internal static class FeatherEngine
                 LogFile = Path.Join(DataRoot, "engine.log"),
                 BackgroundColor = Cef.ColorSetARGB(255, options.BackgroundColor.R, options.BackgroundColor.G, options.BackgroundColor.B),
             };
-
             settings.CefCommandLineArgs["enable-features"] =
-                "IntensiveWakeUpThrottling,CalculateNativeWinOcclusion,BackForwardCache";
+                "IntensiveWakeUpThrottling,CalculateNativeWinOcclusion";
+            settings.CefCommandLineArgs["disable-features"] =
+                "BackForwardCache,Translate,MediaRouter,OptimizationHints,OptimizationGuideModelDownloading,AutofillServerCommunication" +
+                (options.DisableSiteIsolation ? ",IsolateOrigins,site-per-process" : string.Empty);
+            if (options.DisableSiteIsolation)
+                settings.CefCommandLineArgs["disable-site-isolation-trials"] = string.Empty;
+            if (options.InProcessGpu)
+                settings.CefCommandLineArgs["in-process-gpu"] = string.Empty;
+
+            foreach (string flag in new[]
+            {
+                "disable-background-networking", "disable-component-update", "disable-sync",
+                "disable-breakpad", "disable-domain-reliability", "no-pings", "disable-default-apps",
+            })
+                settings.CefCommandLineArgs[flag] = string.Empty;
+
+            if (options.AggressiveMemorySaving)
+            {
+                settings.CefCommandLineArgs["enable-low-end-device-mode"] = string.Empty;
+                settings.CefCommandLineArgs["js-flags"] = options.V8HeapLimitMb is int heap and > 0
+                    ? $"--optimize-for-size --max-old-space-size={heap}"
+                    : "--optimize-for-size";
+            }
 
             if (options.ForcedDarkMode is bool dark)
                 settings.CefCommandLineArgs["blink-settings"] = dark ? "preferredColorScheme=0" : "preferredColorScheme=1";
@@ -128,6 +149,10 @@ internal sealed record EngineStartupOptions
     public required string DataRoot { get; init; }
     public bool PersistSessionCookies { get; init; } = true;
     public int? RendererProcessLimit { get; init; }
+    public bool AggressiveMemorySaving { get; init; }
+    public bool DisableSiteIsolation { get; init; }
+    public bool InProcessGpu { get; init; }
+    public int? V8HeapLimitMb { get; init; }
     public System.Windows.Media.Color BackgroundColor { get; init; } = System.Windows.Media.Color.FromRgb(24, 24, 24);
     public bool? ForcedDarkMode { get; init; }
 }

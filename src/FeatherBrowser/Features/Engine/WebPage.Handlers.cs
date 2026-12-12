@@ -335,10 +335,14 @@ internal sealed partial class WebPage
 
             string payload = message[PageScripts.AudioMarker.Length..];
             int separator = payload.LastIndexOf(':');
-            if (separator > 0 && separator == payload.Length - 2)
+            if (separator > 0 && separator == payload.Length - 2 && payload[^1] is '0' or '1' or '2')
             {
-                page._audibleFrames[payload[..separator]] = payload[^1] == '1';
-                page.UpdateAudibleState();
+                string frame = payload[..separator];
+                if (payload[^1] == '0')
+                    page._playingFrames.TryRemove(frame, out _);
+                else
+                    page._playingFrames[frame] = payload[^1] == '2';
+                page.UpdatePlaybackState();
             }
 
             return true;
@@ -675,8 +679,8 @@ internal sealed partial class WebPage
                 page._pipFrames.TryRemove(frame.Identifier.ToString(), out _);
             }
 
-            if (frame is not null && page._audibleFrames.TryRemove(frame.Identifier.ToString(), out _))
-                page.UpdateAudibleState();
+            if (frame is not null && page._playingFrames.TryRemove(frame.Identifier.ToString(), out _))
+                page.UpdatePlaybackState();
         }
 
         public void OnFocusedNodeChanged(IWebBrowser chromiumWebBrowser, IBrowser browser, IFrame frame, IDomNode node)

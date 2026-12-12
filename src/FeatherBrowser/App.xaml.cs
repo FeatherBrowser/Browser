@@ -54,6 +54,11 @@ public partial class App : Application
                     "FeatherBrowser",
                     "Chromium"),
                 PersistSessionCookies = false,
+                RendererProcessLimit = 4,
+                AggressiveMemorySaving = true,   // set false if video playback misbehaves
+                DisableSiteIsolation = true,     // set false to restore site isolation
+                InProcessGpu = true,             // set false if video flickers or the app crashes
+                V8HeapLimitMb = 192,             // raise or remove if heavy sites crash
                 BackgroundColor = ThemeManager.ColorOf("ContentBrush"),
                 ForcedDarkMode = ThemeManager.ForcedDarkMode,
             });
