@@ -5,6 +5,7 @@ using System.Windows.Input;
 using CefSharp;
 using System.Windows.Threading;
 using CefSharp.Handler;
+using FeatherBrowser.Infrastructure.Diagnostics;
 
 namespace FeatherBrowser.Features.Engine;
 
@@ -93,6 +94,7 @@ internal sealed partial class WebPage
                 return;
 
             string reason = string.IsNullOrWhiteSpace(errorMessage) ? status.ToString() : $"{status}: {errorMessage}";
+            CrashReports.RecordRendererFailure(reason, errorCode);
             page.Post(() => page.ProcessFailed?.Invoke(page, reason));
         }
     }

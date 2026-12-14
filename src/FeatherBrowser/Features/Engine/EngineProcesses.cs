@@ -52,6 +52,7 @@ internal static class EngineProcesses
                 { Length: > 0 } other => "Utility · " + other.Split('.')[0],
                 _ => "Utility"
             },
+            "feather-crash-monitor" => "Feather crash monitor",
             { Length: > 0 } other => other,
             _ => "Chromium helper"
         };

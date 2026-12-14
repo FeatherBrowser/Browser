@@ -63,6 +63,8 @@ Chromium ships inside Feather and does not update itself. Update the `CefSharp.W
 
 Normal browser data lives under `%LOCALAPPDATA%\FeatherBrowser`. Chromium's profile (cookies, cache, site storage) is in `%LOCALAPPDATA%\FeatherBrowser\Chromium`. Do not commit or share that folder. Private windows use an in-memory profile that disappears when the window closes. Imported passwords use Windows DPAPI; plaintext import CSVs remain your responsibility to remove securely.
 
+Crash reports are saved locally as timestamped text files in `%LOCALAPPDATA%\FeatherBrowser\crash`. A report includes the exception and stack trace, the Chromium renderer error, or the browser process exit code, depending on what failed. Review exception messages for sensitive details before sharing a report.
+
 **Upgrading from 2.x:** favorites, history, settings, sessions and the imported-password vault carry over. Website sign-ins, cookies and site storage lived in WebView2's profile and do not, so you will need to sign in to sites again. The old `%LOCALAPPDATA%\FeatherBrowser\WebView2` folder is no longer used and can be deleted. Chromium's built-in password saving is not available in embedded mode; Feather's imported-password vault and Ctrl+Shift+P autofill still work.
 
 Cold unloading restores a tab's URL later and may lose unsaved form/page state. Sleeping (frozen) tabs keep their state. Pin important tabs or add their domains to Keep Alive sites. Pinned/audio/keep-alive/download protections can allow usage above the configured tab budget. Active call/capture detection is not implemented.

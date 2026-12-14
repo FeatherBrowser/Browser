@@ -6,6 +6,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using FeatherBrowser.Features.Engine;
+using FeatherBrowser.Infrastructure.Diagnostics;
 using FeatherBrowser.Presentation.Shell;
 using FeatherBrowser.Presentation.Themes;
 
@@ -29,6 +30,7 @@ public partial class App : Application
             return;
         }
 
+        CrashMonitor.Start();
         base.OnStartup(e);
 
         _ipcCancellation = new CancellationTokenSource();
@@ -65,6 +67,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (FeatherBrowser.Infrastructure.ExceptionFilters.IsRecoverable(ex))
         {
+            CrashMonitor.RecordApplicationFailure("Chromium startup failed", ex);
             MessageBox.Show(
                 $"Feather's browser engine could not start.\n\n{ex.Message}",
                 "Feather Browser",
