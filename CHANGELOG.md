@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.1
+
+### Added
+
+- Feather saves timestamped crash reports in `%LOCALAPPDATA%\FeatherBrowser\crash`. Reports record application exceptions, Chromium renderer errors, or the Windows exit code when the browser stops unexpectedly.
+
 ## 3.0.0
 
 Feather 3.0.0 improves password autofill, Reader Mode, and process monitoring. It also simplifies the code behind Settings, Library, New Tab, and Welcome.

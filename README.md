@@ -1,6 +1,6 @@
 # Feather Browser
 
-**Version 2.0.0** · Windows · C# / WPF · MIT
+**Version 3.0.1** · Windows · C# / WPF · MIT
 
 Feather is a desktop browser with workspaces, built-in ad and tracker blocking, background-tab freezing, a dark interface and local browser data. It runs on **Feather's own engine layer over open-source Chromium** (CEF via CefSharp). Microsoft Edge, WebView2 and its runtime are not used or required.
 
@@ -49,7 +49,7 @@ Then install [Inno Setup 6.3 or newer](https://jrsoftware.org/isinfo.php) and ru
 .\scripts\installer.ps1
 ```
 
-Distribute `artifacts/installer/FeatherBrowser-v3.0.0-win-x64-Setup.exe`. The installer bundles the self-contained .NET app, Chromium and the Visual C++ runtime, adds a Start menu shortcut and optional desktop shortcut, and provides an uninstaller. It needs no internet connection and no administrator rights, and installs for the current user under `%LOCALAPPDATA%\Programs\FeatherBrowser`. Browser profile data stays under `%LOCALAPPDATA%\FeatherBrowser` and is preserved during upgrades and uninstall.
+Distribute `artifacts/installer/FeatherBrowser-v3.0.1-win-x64-Setup.exe`. The installer bundles the self-contained .NET app, Chromium and the Visual C++ runtime, adds a Start menu shortcut and optional desktop shortcut, and provides an uninstaller. It needs no internet connection and no administrator rights, and installs for the current user under `%LOCALAPPDATA%\Programs\FeatherBrowser`. Browser profile data stays under `%LOCALAPPDATA%\FeatherBrowser` and is preserved during upgrades and uninstall.
 
 Chromium makes the installer larger than Feather 2.x's. No signing certificate is configured for the app or installer.
 
